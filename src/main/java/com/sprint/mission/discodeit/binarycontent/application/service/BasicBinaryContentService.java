@@ -90,7 +90,7 @@ public class BasicBinaryContentService implements BinaryContentService {
   }
 
   @Override
-  @Transactional(propagation = Propagation.REQUIRES_NEW) /* 이 옵션이 없으면 앞서 커밋된 BasicUserService 트랜잭션에 붙는다고함, 이게 왜붙음? 이미 커밋이 완료하고 반납한 트랜잭션인데? 그래서 일단 트랜잭션을 새로 만들어야함 */
+  @Transactional(propagation = Propagation.REQUIRES_NEW) /* TODO: 이 옵션이 없으면 앞서 커밋된 BasicUserService 트랜잭션에 붙는다고함, 이게 왜붙음? 이미 커밋이 완료하고 반납한 트랜잭션인데? 그래서 일단 트랜잭션을 새로 만들어야함 */
   public BinaryContentDto updateStatus(UUID binaryContentId, BinaryContentStatus status) {
     BinaryContent target = binaryContentRepository.findById(binaryContentId)
         .orElseThrow(() -> new NoSuchElementException(
