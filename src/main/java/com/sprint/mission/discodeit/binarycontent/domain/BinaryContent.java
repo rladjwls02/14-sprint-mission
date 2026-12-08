@@ -2,6 +2,8 @@ package com.sprint.mission.discodeit.binarycontent.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import java.io.Serializable;
 import java.time.Instant;
@@ -18,10 +20,14 @@ public class BinaryContent implements Serializable {
   @Id
   private UUID id;
   private Instant createdAt;
+  private Instant updatedAt;
   private String fileName;
   private Long size;
   @Column(length = 100)
   private String contentType;
+  @Enumerated(EnumType.STRING)
+  @Column(length = 20, nullable = false)
+  private BinaryContentStatus status = BinaryContentStatus.PROCESSING;
 
   public BinaryContent(String fileName, Long size, String contentType) {
     this.id = UUID.randomUUID();
@@ -29,5 +35,12 @@ public class BinaryContent implements Serializable {
     this.fileName = fileName;
     this.size = size;
     this.contentType = contentType;
+  }
+
+  public void updateStatus(BinaryContentStatus newStatus) {
+    if (newStatus != null && this.status != newStatus) {
+      this.status = newStatus;
+      this.updatedAt = Instant.now();
+    }
   }
 }

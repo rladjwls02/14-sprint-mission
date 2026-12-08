@@ -1,5 +1,6 @@
 package com.sprint.mission.discodeit.binarycontent.api;
 
+import com.sprint.mission.discodeit.binarycontent.domain.BinaryContentStatus;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -8,6 +9,7 @@ public record BinaryContentInfo(
     Instant createdAt,
     String fileName,
     Long size,
-    String contentType
+    String contentType,
+    BinaryContentStatus status
 ) {
 }

@@ -14,7 +14,8 @@ public class BinaryContentMapper {
         binaryContent.getCreatedAt(),
         binaryContent.getFileName(),
         binaryContent.getSize(),
-        binaryContent.getContentType()
+        binaryContent.getContentType(),
+        binaryContent.getStatus()
     );
   }
 
@@ -24,7 +25,8 @@ public class BinaryContentMapper {
         binaryContent.getCreatedAt(),
         binaryContent.getFileName(),
         binaryContent.getSize(),
-        binaryContent.getContentType()
+        binaryContent.getContentType(),
+        binaryContent.getStatus()
     );
   }
 }

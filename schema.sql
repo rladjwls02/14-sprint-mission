@@ -1,10 +1,12 @@
 CREATE TABLE binary_content (
     id UUID PRIMARY KEY,
     created_at TIMESTAMP(6) WITH TIME ZONE,
+    updated_at TIMESTAMP(6) WITH TIME ZONE,
     file_name VARCHAR(255),
     size BIGINT,
     content_type VARCHAR(100),
-    bytes BYTEA
+    bytes BYTEA,
+    status VARCHAR(20) NOT NULL
 );
 
 CREATE TABLE users (
