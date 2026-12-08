@@ -1,0 +1,10 @@
+package com.sprint.mission.discodeit.user.web.dto;
+
+import jakarta.validation.constraints.NotNull;
+import java.time.Instant;
+
+public record UserStatusUpdateRequest(
+    @NotNull(message = "마지막 활동 시간을 입력해주세요")
+    Instant newLastActiveAt
+) {
+}

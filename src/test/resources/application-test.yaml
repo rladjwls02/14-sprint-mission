@@ -15,6 +15,13 @@ logging:
     org.hibernate.orm.jdbc.bind: trace
 
 discodeit:
+  jwt:
+    access-token:
+      secret: test-access-token-secret-key-at-least-32-bytes-long
+      expiration-ms: 1800000
+    refresh-token:
+      secret: test-refresh-token-secret-key-at-least-32-bytes-long
+      expiration-ms: 604800000
   admin:
     username: test-admin
     email: test-admin@discodeit.com
