@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
@@ -41,5 +42,13 @@ public class BasicNotificationService implements NotificationService {
             throw new NotificationNotFoundException(notificationId);
         }
         notificationRepository.deleteById(notificationId);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public NotificationDto create(UUID receiverId, String title, String content) {
+        Notification notification = new Notification(receiverId, title, content);
+        notificationRepository.save(notification);
+        return notificationMapper.toDto(notification);
     }
 }

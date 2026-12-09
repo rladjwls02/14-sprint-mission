@@ -9,4 +9,6 @@ public interface NotificationService {
   List<NotificationDto> findAllByReceiverId(UUID receiverId);
 
   void delete(UUID notificationId);
+
+  NotificationDto create(UUID receiverId, String title, String content);
 }

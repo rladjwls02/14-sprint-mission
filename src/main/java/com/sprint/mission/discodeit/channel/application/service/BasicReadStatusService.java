@@ -85,4 +85,10 @@ public class BasicReadStatusService implements ReadStatusService {
     }
     readStatusRepository.deleteById(readStatusId);
   }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<UUID> findNotifyUserIds(UUID channelId) {
+    return readStatusRepository.findNotifyUserIds(channelId);
+  }
 }
