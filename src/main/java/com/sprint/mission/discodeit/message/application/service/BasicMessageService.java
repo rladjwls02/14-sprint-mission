@@ -1,26 +1,28 @@
 package com.sprint.mission.discodeit.message.application.service;
 
-import com.sprint.mission.discodeit.message.application.mapper.MessageMapper;
 import com.sprint.mission.discodeit.binarycontent.api.BinaryContentCommandApi;
 import com.sprint.mission.discodeit.binarycontent.api.BinaryContentCreateCommand;
 import com.sprint.mission.discodeit.binarycontent.api.BinaryContentInfo;
 import com.sprint.mission.discodeit.binarycontent.api.BinaryContentQueryApi;
 import com.sprint.mission.discodeit.channel.api.ChannelQueryApi;
 import com.sprint.mission.discodeit.global.common.PageResponse;
-import com.sprint.mission.discodeit.message.web.dto.MessageCreateRequest;
-import com.sprint.mission.discodeit.message.web.dto.MessageDto;
-import com.sprint.mission.discodeit.message.web.dto.MessageUpdateRequest;
-import com.sprint.mission.discodeit.message.domain.exception.MessageNotFoundException;
+import com.sprint.mission.discodeit.message.api.event.MessageCreatedEvent;
+import com.sprint.mission.discodeit.message.application.mapper.MessageMapper;
 import com.sprint.mission.discodeit.message.domain.Message;
 import com.sprint.mission.discodeit.message.domain.MessageAttachments;
 import com.sprint.mission.discodeit.message.domain.MessageAttachmentsRepository;
 import com.sprint.mission.discodeit.message.domain.MessageRepository;
+import com.sprint.mission.discodeit.message.domain.exception.MessageNotFoundException;
+import com.sprint.mission.discodeit.message.web.dto.MessageCreateRequest;
+import com.sprint.mission.discodeit.message.web.dto.MessageDto;
+import com.sprint.mission.discodeit.message.web.dto.MessageUpdateRequest;
 import com.sprint.mission.discodeit.user.api.UserInfo;
 import com.sprint.mission.discodeit.user.api.UserQueryApi;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
@@ -40,6 +42,7 @@ public class BasicMessageService implements MessageService {
   private final BinaryContentQueryApi binaryContentQueryApi;
   private final BinaryContentCommandApi binaryContentCommandApi;
   private final MessageMapper messageMapper;
+  private final ApplicationEventPublisher eventPublisher;
 
   @Override
   @PreAuthorize("#messageCreateRequest.authorId() == principal.userDto.id()")
@@ -68,6 +71,20 @@ public class BasicMessageService implements MessageService {
     messageAttachmentsRepository.saveAll(attachments.stream()
         .map(attachment -> new MessageAttachments(target.getId(), attachment.id()))
         .toList());
+
+    UserInfo author = resolveAuthor(target.getAuthorId());
+    String channelName = channelQueryApi.findInfo(channelId)
+        .map(channelInfo -> channelInfo.name())
+        .orElse(null);
+
+    eventPublisher.publishEvent(new MessageCreatedEvent(
+        target.getId(),
+        channelId,
+        channelName,
+        authorId,
+        author != null ? author.username() : null,
+        target.getContent()
+    ));
     return messageMapper.toDto(target, attachments, resolveAuthor(target.getAuthorId()));
   }
 

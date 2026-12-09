@@ -1,5 +1,6 @@
 package com.sprint.mission.discodeit.channel.application.service;
 
+import com.sprint.mission.discodeit.channel.api.ChannelInfo;
 import com.sprint.mission.discodeit.channel.application.mapper.ChannelMapper;
 import com.sprint.mission.discodeit.channel.web.dto.ChannelDto;
 import com.sprint.mission.discodeit.channel.domain.ChannelType;
@@ -18,6 +19,7 @@ import com.sprint.mission.discodeit.user.api.UserQueryApi;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -142,5 +144,11 @@ public class BasicChannelService implements ChannelService {
     }
 
     return channelMapper.toDto(channel, participantIds, lastMessageAt);
+  }
+
+  @Override
+  public Optional<ChannelInfo> findInfo(UUID channelId) {
+    return channelRepository.findById(channelId)
+        .map(channel -> new ChannelInfo(channel.getId(), channel.getType(), channel.getName()));
   }
 }

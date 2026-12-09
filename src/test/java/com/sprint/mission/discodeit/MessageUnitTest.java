@@ -34,6 +34,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 @ExtendWith(MockitoExtension.class)
 public class MessageUnitTest {
@@ -49,6 +50,8 @@ public class MessageUnitTest {
   private BinaryContentQueryApi binaryContentQueryApi;
   @Mock
   private BinaryContentCommandApi binaryContentCommandApi;
+  @Mock
+  private ApplicationEventPublisher eventPublisher;
 
   private BasicMessageService messageService;
 
@@ -61,7 +64,8 @@ public class MessageUnitTest {
         userQueryApi,
         binaryContentQueryApi,
         binaryContentCommandApi,
-        new MessageMapper()
+        new MessageMapper(),
+        eventPublisher
     );
   }
 
