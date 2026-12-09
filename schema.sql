@@ -61,3 +61,11 @@ CREATE TABLE user_status (
     user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
     last_active_at TIMESTAMP(6) WITH TIME ZONE
 );
+
+CREATE TABLE notifications (
+    id UUID PRIMARY KEY,
+    created_at TIMESTAMP(6) WITH TIME ZONE,
+    receiver_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    content VARCHAR(255)
+);
