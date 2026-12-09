@@ -1,19 +1,23 @@
 package com.sprint.mission.discodeit.auth.application.service;
 
 import com.nimbusds.jose.JOSEException;
-import com.sprint.mission.discodeit.auth.web.dto.UserRoleUpdateRequest;
-import com.sprint.mission.discodeit.auth.domain.exception.AuthException;
+import com.sprint.mission.discodeit.auth.api.event.RoleUpdatedEvent;
+import com.sprint.mission.discodeit.auth.domain.AuthErrorCode;
 import com.sprint.mission.discodeit.auth.domain.JwtInformation;
 import com.sprint.mission.discodeit.auth.domain.JwtRegistry;
+import com.sprint.mission.discodeit.auth.domain.exception.AuthException;
 import com.sprint.mission.discodeit.auth.infra.DiscodeitUserDetails;
 import com.sprint.mission.discodeit.auth.infra.JwtTokenProvider;
-import com.sprint.mission.discodeit.auth.domain.AuthErrorCode;
+import com.sprint.mission.discodeit.auth.web.dto.UserRoleUpdateRequest;
 import com.sprint.mission.discodeit.user.api.UserCommandApi;
 import com.sprint.mission.discodeit.user.api.UserInfo;
+import com.sprint.mission.discodeit.user.api.UserQueryApi;
+import com.sprint.mission.discodeit.user.domain.Role;
 import jakarta.servlet.http.Cookie;
 import java.util.Date;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Service;
@@ -27,14 +31,26 @@ public class BasicAuthService implements AuthService {
   private final JwtTokenProvider jwtTokenProvider;
   private final UserDetailsService userDetailsService;
   private final JwtRegistry jwtRegistry;
+  private final UserQueryApi userQueryApi;
+  private final ApplicationEventPublisher eventPublisher;
 
   @Override
   @Transactional
   @PreAuthorize("hasRole('ADMIN')")
   public UserInfo updateRole(UserRoleUpdateRequest request) {
+    Role oldRole = userQueryApi.findInfo(request.userId())
+        .map(UserInfo::role)
+        .orElse(null);
+
     UserInfo updatedUser = userCommandApi.updateRole(request.userId(), request.newRole());
     /* 권한 변경된 사용자가 로그인 상태라면 강제 로그아웃 */
     jwtRegistry.invalidateJwtInformationByUserId(updatedUser.id());
+    /* 이전권한이 널이아니고, 새로운 권한이 들어와따면 변경하고 이벤트 발행 */
+    if (oldRole != null && oldRole != request.newRole()) {
+      eventPublisher.publishEvent(
+          new RoleUpdatedEvent(updatedUser.id(), oldRole, request.newRole())
+      );
+    }
     return updatedUser;
   }
 

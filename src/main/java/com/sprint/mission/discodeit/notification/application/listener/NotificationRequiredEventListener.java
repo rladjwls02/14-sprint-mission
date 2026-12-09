@@ -1,6 +1,7 @@
 package com.sprint.mission.discodeit.notification.application.listener;
 
 
+import com.sprint.mission.discodeit.auth.api.event.RoleUpdatedEvent;
 import com.sprint.mission.discodeit.channel.api.ReadStatusQueryApi;
 import com.sprint.mission.discodeit.message.api.event.MessageCreatedEvent;
 import com.sprint.mission.discodeit.notification.application.service.NotificationService;
@@ -35,5 +36,12 @@ public class NotificationRequiredEventListener {
             .forEach(receiverId ->
                 notificationService.create(receiverId, title, messageCreatedEvent.content())
             );
+    }
+
+    @TransactionalEventListener
+    public void on(RoleUpdatedEvent event) {
+        String title = "권한이 변경되었습니다.";
+        String content = event.oldRole() + " -> " + event.newRole();
+        notificationService.create(event.userId(), title, content);
     }
 }
