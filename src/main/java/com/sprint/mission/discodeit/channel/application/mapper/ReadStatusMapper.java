@@ -14,7 +14,8 @@ public class ReadStatusMapper {
         readStatus.getUpdatedAt(),
         readStatus.getUserId(),
         readStatus.getChannelId(),
-        readStatus.getLastReadAt()
+        readStatus.getLastReadAt(),
+        readStatus.isNotificationEnabled()
     );
   }
 }

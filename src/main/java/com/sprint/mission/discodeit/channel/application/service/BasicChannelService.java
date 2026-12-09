@@ -59,7 +59,7 @@ public class BasicChannelService implements ChannelService {
     request.participantIds().forEach(userId -> {
       userQueryApi.validateExists(userId);
       readStatusRepository.save(
-          new ReadStatus(userId, createdChannel.getId(), channel.getCreatedAt())
+          new ReadStatus(userId, createdChannel.getId(), channel.getCreatedAt(), true)
       );
     });
 

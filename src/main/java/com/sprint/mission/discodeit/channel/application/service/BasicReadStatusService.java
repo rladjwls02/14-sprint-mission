@@ -6,8 +6,10 @@ import com.sprint.mission.discodeit.channel.web.dto.ReadStatusDto;
 import com.sprint.mission.discodeit.channel.web.dto.ReadStatusUpdateRequest;
 import com.sprint.mission.discodeit.channel.domain.exception.ChannelNotFoundException;
 import com.sprint.mission.discodeit.channel.domain.exception.ReadStatusNotFoundException;
-import com.sprint.mission.discodeit.channel.domain.ReadStatus;
+import com.sprint.mission.discodeit.channel.domain.Channel;
 import com.sprint.mission.discodeit.channel.domain.ChannelRepository;
+import com.sprint.mission.discodeit.channel.domain.ChannelType;
+import com.sprint.mission.discodeit.channel.domain.ReadStatus;
 import com.sprint.mission.discodeit.channel.domain.ReadStatusRepository;
 import com.sprint.mission.discodeit.user.api.UserQueryApi;
 import java.time.Instant;
@@ -33,9 +35,8 @@ public class BasicReadStatusService implements ReadStatusService {
     UUID channelId = request.channelId();
 
     userQueryApi.validateExists(userId);
-    if (!channelRepository.existsById(channelId)) {
-      throw new ChannelNotFoundException(channelId);
-    }
+    Channel channel = channelRepository.findById(channelId)
+        .orElseThrow(() -> new ChannelNotFoundException(channelId));
 
     return readStatusMapper.toDto(readStatusRepository.findAllByUserId(userId).stream()
         .filter(readStatus -> readStatus.getChannelId().equals(channelId))
@@ -43,7 +44,9 @@ public class BasicReadStatusService implements ReadStatusService {
         .orElseGet(
             () -> {
               Instant lastReadAt = request.lastReadAt();
-              ReadStatus readStatus = new ReadStatus(userId, channelId, lastReadAt);
+              boolean notificationEnabled = channel.getType() == ChannelType.PRIVATE;
+              ReadStatus readStatus = new ReadStatus(userId, channelId, lastReadAt,
+                  notificationEnabled);
               return readStatusRepository.save(readStatus);
             }
         ));
@@ -68,9 +71,10 @@ public class BasicReadStatusService implements ReadStatusService {
   @Transactional
   public ReadStatusDto update(UUID readStatusId, ReadStatusUpdateRequest request) {
     Instant newLastReadAt = request.newLastReadAt();
+    Boolean newNotificationEnabled = request.newNotificationEnabled();
     ReadStatus readStatus = readStatusRepository.findById(readStatusId)
         .orElseThrow(() -> new ReadStatusNotFoundException(readStatusId));
-    readStatus.update(newLastReadAt);
+    readStatus.update(newLastReadAt, newNotificationEnabled);
     return readStatusMapper.toDto(readStatus);
   }
 

@@ -9,6 +9,7 @@ public record ReadStatusDto(
     Instant updatedAt,
     UUID userId,
     UUID channelId,
-    Instant lastReadAt
+    Instant lastReadAt,
+    boolean notificationEnabled
 ) {
 }

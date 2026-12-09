@@ -50,7 +50,8 @@ CREATE TABLE read_status (
     updated_at TIMESTAMP(6) WITH TIME ZONE,
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     channel_id UUID NOT NULL REFERENCES channel(id) ON DELETE CASCADE,
-    last_read_at TIMESTAMP(6) WITH TIME ZONE
+    last_read_at TIMESTAMP(6) WITH TIME ZONE,
+    notification_enabled BOOLEAN NOT NULL
 );
 
 CREATE TABLE user_status (
