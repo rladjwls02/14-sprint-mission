@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
@@ -20,6 +21,7 @@ public class NotificationRequiredEventListener {
     private final ReadStatusQueryApi readStatusQueryApi;
     private final NotificationService notificationService;
 
+    @Async("ioTaskExecutor")
     @TransactionalEventListener
     public void on(MessageCreatedEvent messageCreatedEvent) {
         List<UUID> receiverIds = readStatusQueryApi.findNotifyUserIds(messageCreatedEvent.channelId());
@@ -38,6 +40,7 @@ public class NotificationRequiredEventListener {
             );
     }
 
+    @Async("ioTaskExecutor")
     @TransactionalEventListener
     public void on(RoleUpdatedEvent event) {
         String title = "권한이 변경되었습니다.";
